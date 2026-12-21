@@ -11,7 +11,7 @@ export type MarketInfo = Market & {
   poolAmount: number
   availableLiquidityLong: number
   availableLiquidityShort: number
-  borrowingRatePerHour: number
+  borrowingRatePerHour: number | null
   fundingRatePerHour: number
   maxLeverage: number | null
   isDisabled: boolean
@@ -72,7 +72,7 @@ async function fetchMarketsInfo(markets: Array<Market>): Promise<Array<MarketInf
         poolAmount:        poolUsd,
         availableLiquidityLong:  availLong,
         availableLiquidityShort: availShort,
-        borrowingRatePerHour: 0.0001, // DataStore read — added in a follow-up
+        borrowingRatePerHour: null,
         fundingRatePerHour,
         maxLeverage: null,
         isDisabled: false,

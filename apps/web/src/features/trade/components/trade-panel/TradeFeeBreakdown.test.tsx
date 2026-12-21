@@ -116,6 +116,20 @@ describe("TradeFeeBreakdown (#1083)", () => {
     expect(screen.getAllByText("Unavailable").length).toBeGreaterThanOrEqual(4)
   })
 
+  it("displays borrowing as unavailable when the factor is missing", () => {
+    render(
+      <TradeFeeBreakdown
+        tradeType="Long"
+        sizeUsd={1_000}
+        fees={{ ...ESTIMATED_FEES, borrowingRatePerHour: null }}
+        priceImpactPct={0}
+        defaultExpanded
+      />,
+    )
+
+    expect(screen.getByText("Borrow rate").parentElement).toHaveTextContent("Unavailable")
+  })
+
   it("renders stale, insufficient depth, and unavailable XLM USD price states", () => {
     const { rerender } = render(
       <TradeFeeBreakdown

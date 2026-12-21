@@ -166,11 +166,13 @@ export function TradeFeeBreakdown({
               </div>
             )}
 
-            {!isSwap && typeof fees.borrowingRatePerHour === "number" && (
+            {!isSwap && (
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-text-secondary">Borrow rate</dt>
                 <dd className="font-mono tabular-nums text-right text-text-primary">
-                  {formatPrecisePct(fees.borrowingRatePerHour * 100)}/h
+                  {typeof fees.borrowingRatePerHour === "number"
+                    ? `${formatPrecisePct(fees.borrowingRatePerHour * 100)}/h`
+                    : "Unavailable"}
                 </dd>
               </div>
             )}

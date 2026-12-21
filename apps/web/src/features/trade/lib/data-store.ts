@@ -8,7 +8,7 @@ const DUMMY_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
 export type FeeConfig = {
   positionFeeBps: number
   swapFeeBps: number
-  borrowingRatePerHour: number
+  borrowingRatePerHour: number | null
   minExecutionFeeXlm: number
   maxPositionSizeUsd: number
   source: "verified" | "unavailable"
@@ -18,7 +18,7 @@ export type FeeConfig = {
 export const DEFAULT_FEE_CONFIG: FeeConfig = {
   positionFeeBps: 10,
   swapFeeBps: 10,
-  borrowingRatePerHour: 0.0001,
+  borrowingRatePerHour: null,
   minExecutionFeeXlm: 0.3,
   maxPositionSizeUsd: 5_000_000,
   source: "unavailable",
@@ -63,6 +63,58 @@ async function dataStoreGetBool(key: Buffer): Promise<boolean> {
   const retval = simulation.result?.retval
   if (!retval) return false
   return Boolean(scValToNative(retval))
+}
+
+function lengthPrefixed(value: string): Uint8Array {
+  const bytes = new TextEncoder().encode(value)
+  const encoded = new Uint8Array(bytes.length + 2)
+  new DataView(encoded.buffer).setUint16(0, bytes.length, false)
+  encoded.set(bytes, 2)
+  return encoded
+}
+
+export async function deriveBorrowingFactorKey(marketAddress: string): Promise<Buffer> {
+  const tag = lengthPrefixed("BORROWING_FACTOR")
+  const market = lengthPrefixed(marketAddress)
+  const payload = new Uint8Array(tag.length + market.length)
+  payload.set(tag)
+  payload.set(market, tag.length)
+  const digest = await crypto.subtle.digest("SHA-256", payload)
+  return Buffer.from(digest)
+}
+
+async function dataStoreGetU128(key: Buffer): Promise<bigint | null> {
+  const contract = new Contract(CONTRACTS.dataStore)
+  const dummyAccount = new Account(DUMMY_ACCOUNT, "0")
+
+  const tx = new TransactionBuilder(dummyAccount, {
+    fee: "100",
+    networkPassphrase: NETWORK.networkPassphrase,
+  })
+    .addOperation(contract.call("get_u128", xdr.ScVal.scvBytes(key)))
+    .setTimeout(10)
+    .build()
+
+  const simulation = await sorobanRpc.simulateTransaction(tx)
+  if (!rpc.Api.isSimulationSuccess(simulation)) {
+    throw new Error("DataStore get_u128 simulation failed")
+  }
+
+  const retval = simulation.result?.retval
+  if (!retval) throw new Error("No return value from DataStore get_u128")
+
+  const value = scValToNative(retval)
+  if (typeof value !== "bigint") {
+    throw new Error("DataStore get_u128 returned an invalid value")
+  }
+  return value > 0n ? value : null
+}
+
+/** Read the market's per-second borrowing factor from DataStore. */
+export async function fetchBorrowingFactor(marketAddress: string): Promise<bigint | null> {
+  if (!/^C[A-Z2-7]{55}$/.test(marketAddress)) return null
+  const key = await deriveBorrowingFactorKey(marketAddress)
+  return dataStoreGetU128(key)
 }
 
 export function fetchFeeConfig(_marketAddress: string): FeeConfig {
