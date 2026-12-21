@@ -13,6 +13,7 @@ export type GmPool = {
   marketAddress: string
   name: string
   longToken: string
+  longTokenAddress: string
   shortToken: string
 }
 
@@ -33,6 +34,7 @@ export const GM_POOLS: Array<GmPool> = POOL_MARKETS.map((market) => ({
   marketAddress: market.marketToken,
   name: market.displayName,
   longToken: market.longSymbol,
+  longTokenAddress: market.longToken,
   shortToken: market.shortSymbol,
 }))
 
