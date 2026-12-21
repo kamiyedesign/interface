@@ -1,4 +1,3 @@
-import { NewsletterForm } from "./newsletter-form"
 import { SocialSlider } from "./social-slider"
 import { FOOTER_LINKS, SOCIAL_URLS } from "@/shared/lib/site-identity"
 import { externalLinkProps } from "@/shared/lib/external-link"
@@ -49,7 +48,6 @@ export function SocialSection() {
             ))}
           </div>
 
-          <NewsletterForm />
         </div>
 
         <div className="flex flex-col items-center gap-3 border-t-hairline border-gmx-slate-600 py-5 sm:flex-row sm:justify-center sm:gap-3">
