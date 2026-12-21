@@ -226,6 +226,12 @@ export function TradePage() {
                 <OrderBookPanel symbol={trade.toTokenAddress}
                   activeMarketId={trade.marketAddress}
                   onSeedLimitPrice={(selection) => {
+                    if (
+                      trade.tradeMode === "AddCollateral" ||
+                      trade.tradeMode === "RemoveCollateral"
+                    ) {
+                      return false
+                    }
                     seedLimitTicketPrice({
                       selection,
                       currentMarketId: trade.marketAddress,
@@ -265,12 +271,13 @@ export function TradePage() {
                 onValueChange={handlePanelChange}
                 positionsSort={positionsSort}
                 onPositionsSortChange={handlePositionsSortChange}
-                onSelectPosition={(pos) =>
+                onSelectPosition={(pos, tradeMode) =>
                   trade.setActivePosition({
                     isLong: pos.isLong,
                     marketAddress: pos.marketAddress,
                     indexToken: pos.indexToken,
                     collateralToken: pos.collateralToken,
+                    tradeMode,
                   })
                 }
               />
