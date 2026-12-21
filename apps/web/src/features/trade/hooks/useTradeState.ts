@@ -18,7 +18,17 @@ import { POOL_MARKETS } from "@/features/pools/data/markets"
 import { ENV } from "@/app/config/env"
 
 export type TradeType = "Long" | "Short" | "Swap"
-export type TradeMode = "Market" | "Limit" | "Trigger"
+export type TradeMode =
+  | "Market"
+  | "Limit"
+  | "Trigger"
+  | "AddCollateral"
+  | "RemoveCollateral"
+type OrderTradeMode = Extract<TradeMode, "Market" | "Limit" | "Trigger">
+
+function isOrderTradeMode(mode: TradeMode): mode is OrderTradeMode {
+  return mode === "Market" || mode === "Limit" || mode === "Trigger"
+}
 
 // Sidecar (attached) TP/SL orders — placed alongside the main increase order
 // TODO: implement full sidecar order creation in stellar.ts once contracts are live
@@ -227,7 +237,7 @@ export function useTradeState() {
   )
 
   // Available trade modes per type (Swap can't do Trigger)
-  const availableTradeModes: Array<TradeMode> = useMemo(
+  const availableTradeModes: Array<OrderTradeMode> = useMemo(
     () =>
       state.tradeType === "Swap"
         ? ["Market", "Limit"]
@@ -244,9 +254,12 @@ export function useTradeState() {
   // When trade type changes, reset mode if unavailable
   const setTradeType = useCallback(
     (tradeType: TradeType) => {
-      const modes: Array<TradeMode> =
+      const modes: Array<OrderTradeMode> =
         tradeType === "Swap" ? ["Market", "Limit"] : ["Market", "Limit", "Trigger"]
-      const mode = modes.includes(state.tradeMode) ? state.tradeMode : modes[0]
+      const mode =
+        isOrderTradeMode(state.tradeMode) && modes.includes(state.tradeMode)
+          ? state.tradeMode
+          : modes[0]
       update({ tradeType, tradeMode: mode })
     },
     [state.tradeMode, update],
@@ -263,7 +276,7 @@ export function useTradeState() {
   // When index token changes, pick first available market and set default collaterals
   const setToTokenAddress = useCallback(
     (address: string) => {
-      const market = getMarketsForIndexToken(address)[0]
+      const market = getMarketsForIndexToken(address).at(0)
       if (!market) return
 
       const collaterals = { ...state.collaterals }
@@ -300,10 +313,15 @@ export function useTradeState() {
     })
   }, [state, update])
 
-  // Select a position from the positions list to pre-fill the panel
-  // TODO: also accept tradeMode for "Add / Remove Collateral" flows
+  // Select a position and retain the requested order or collateral action mode.
   const setActivePosition = useCallback(
-    (position: { isLong: boolean; marketAddress: string; indexToken: string; collateralToken: string }) => {
+    (position: {
+      isLong: boolean
+      marketAddress: string
+      indexToken: string
+      collateralToken: string
+      tradeMode?: TradeMode
+    }) => {
       const collaterals = { ...state.collaterals }
       collaterals[position.marketAddress] = {
         ...collaterals[position.marketAddress],
@@ -311,12 +329,13 @@ export function useTradeState() {
       }
       update({
         tradeType: position.isLong ? "Long" : "Short",
+        tradeMode: position.tradeMode ?? state.tradeMode,
         toTokenAddress: position.indexToken,
         marketAddress: position.marketAddress,
         collaterals,
       })
     },
-    [state.collaterals, update],
+    [state.collaterals, state.tradeMode, update],
   )
 
   // TP/SL sidecar order setters

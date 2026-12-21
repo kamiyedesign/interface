@@ -9,10 +9,11 @@ import { OrderHistoryList } from "./OrderHistoryList"
 import { TradeHistoryList } from "./TradeHistoryList"
 import { FundingActivityList } from "./FundingActivityList"
 import type { Position } from "../../hooks/usePositions"
+import type { TradeMode } from "../../hooks/useTradeState"
 import type { SortState } from "@workspace/ui/components/data-table"
 
 type Props = {
-  onSelectPosition?: (position: Position) => void
+  onSelectPosition?: (position: Position, tradeMode?: TradeMode) => void
   value?: "positions" | "orders" | "history" | "trades" | "claims"
   onValueChange?: (value: "positions" | "orders" | "history" | "trades" | "claims") => void
   positionsSort?: SortState | null

@@ -32,6 +32,10 @@ import { validatePrice } from "@/lib/input-validation"
 
 type TradeController = ReturnType<typeof useTradeState>
 
+function isOrderMode(mode: TradeMode): boolean {
+  return mode === "Market" || mode === "Limit" || mode === "Trigger"
+}
+
 type TradePanelProps = {
   trade: TradeController
 }
@@ -115,6 +119,10 @@ export function TradePanel({ trade }: TradePanelProps) {
   // Detect mode changes and notify user about discarded fields
   useEffect(() => {
     if (tradeMode === previousMode) return
+    if (!isOrderMode(tradeMode) || !isOrderMode(previousMode)) {
+      setPreviousMode(tradeMode)
+      return
+    }
 
     const wasPriceMode = previousMode === "Limit" || previousMode === "Trigger"
     const isPriceMode = tradeMode === "Limit" || tradeMode === "Trigger"
@@ -137,6 +145,25 @@ export function TradePanel({ trade }: TradePanelProps) {
 
     setPreviousMode(tradeMode)
   }, [tradeMode, previousMode])
+
+  if (tradeMode === "AddCollateral" || tradeMode === "RemoveCollateral") {
+    return (
+      <div className="flex flex-col gap-3 p-4">
+        <p role="status" className="text-sm font-semibold">
+          {tradeMode === "AddCollateral" ? "Add collateral" : "Remove collateral"}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {tradeType} position · {formatTokenLabel(collateralAddress ?? "")}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Enter and confirm the collateral amount in the selected position dialog.
+        </p>
+        <Button size="sm" variant="outline" onClick={() => setTradeMode("Market")}>
+          Return to trade ticket
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div data-tour-target="order-form" className="flex min-w-0 flex-col gap-3 p-4">

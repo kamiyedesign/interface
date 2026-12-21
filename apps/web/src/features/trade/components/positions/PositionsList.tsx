@@ -22,11 +22,12 @@ import { ClosePositionDialog } from "./ClosePositionDialog"
 import { SharePnlDialog } from "./SharePnlDialog"
 import type { Column, SortState } from "@workspace/ui/components/data-table"
 import type { Position } from "../../hooks/usePositions"
+import type { TradeMode } from "../../hooks/useTradeState"
 import { TokenIcon } from "@/shared/components/TokenIcon"
 import { useWalletStore } from "@/features/wallet/store/wallet-store"
 
 type Props = {
-  onSelectPosition?: (position: Position) => void
+  onSelectPosition?: (position: Position, tradeMode?: TradeMode) => void
   /** Controlled sort; pass `onSortChange` to make the headers sortable (issue 966). */
   sort?: SortState | null
   onSortChange?: (next: SortState | null) => void
@@ -263,6 +264,7 @@ export function PositionsList({ onSelectPosition, sort, onSortChange }: Props) {
             className="touch-target"
             onClick={(e) => {
               e.stopPropagation()
+              onSelectPosition?.(p, "AddCollateral")
               setDialogPosition(p)
               setDialogMode("add")
             }}
@@ -275,6 +277,7 @@ export function PositionsList({ onSelectPosition, sort, onSortChange }: Props) {
             className="touch-target"
             onClick={(e) => {
               e.stopPropagation()
+              onSelectPosition?.(p, "RemoveCollateral")
               setDialogPosition(p)
               setDialogMode("remove")
             }}
@@ -475,6 +478,7 @@ export function PositionsList({ onSelectPosition, sort, onSortChange }: Props) {
                     {
                       label: "+ Collateral",
                       onClick: () => {
+                        onSelectPosition?.(p, "AddCollateral")
                         setDialogPosition(p)
                         setDialogMode("add")
                       },
@@ -482,6 +486,7 @@ export function PositionsList({ onSelectPosition, sort, onSortChange }: Props) {
                     {
                       label: "- Collateral",
                       onClick: () => {
+                        onSelectPosition?.(p, "RemoveCollateral")
                         setDialogPosition(p)
                         setDialogMode("remove")
                       },
