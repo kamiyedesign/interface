@@ -31,9 +31,9 @@ Source: `useFundingRate.ts`, `FundingRate.tsx`.
 
 ### Borrow fee
 
-A fee for holding an open position, charged against the collateral it locks up rather than against trade size. `DEFAULT_FEE_CONFIG.borrowingRatePerHour` sets it to `0.0001` (0.01%/hour) in `data-store.ts`, and `useMarketsInfo.ts` reports the same fixed `0.0001` per market. A separate, unused helper, `estimateBorrowFeePerHour` in `trade-math.ts`, computes a different figure from a `borrowingFactorBps` parameter divided by both `10_000` and `24` — the extra division by 24 does not match a function documented as a per-hour rate, and this helper is not called from `useTradeFees` or any component today.
+Borrowing rates are derived from the active market's indexed on-chain borrowing factor, converted from its per-second 30-decimal value to an hourly rate. The rate is shown as unavailable until the market configuration snapshot provides that factor; the interface does not substitute a guessed default.
 
-Source: `borrowingRatePerHour`, `apps/web/src/features/trade/lib/data-store.ts`; `estimateBorrowFeePerHour`, `apps/web/src/features/trade/lib/trade-math.ts`.
+Source: `useMarketBorrowingFactor`, `apps/web/src/features/trade/hooks/useMarketBorrowingFactor.ts`; market configuration snapshot mapping, `apps/s03-indexer/src/mappings/mappingHandlers.ts`.
 
 ### Network (execution) fee
 

@@ -81,11 +81,22 @@ export function calculatePnl(params: {
   return (priceDelta / entryPrice) * sizeUsd
 }
 
-/** Borrow fee per hour (simplified)
- * TODO: Pull actual borrowingFactor from Soroban DataStore
- */
-export function estimateBorrowFeePerHour(sizeUsd: number, borrowingFactorBps = 1): number {
-  return (sizeUsd * borrowingFactorBps) / 10_000 / 24
+/** Borrow fee per hour, or unavailable until the market factor is loaded. */
+export function estimateBorrowFeePerHour(
+  sizeUsd: number,
+  borrowingRatePerHour: number | null,
+): number | null {
+  if (
+    !Number.isFinite(sizeUsd) ||
+    sizeUsd <= 0 ||
+    borrowingRatePerHour === null ||
+    !Number.isFinite(borrowingRatePerHour) ||
+    borrowingRatePerHour < 0
+  ) {
+    return null
+  }
+
+  return sizeUsd * borrowingRatePerHour
 }
 
 // Re-export from centralised format module for backwards compatibility

@@ -3,6 +3,7 @@ import { fetchFeeConfig } from "../lib/data-store"
 import { activeQueryNetwork, queryKeys } from "../lib/query-keys"
 import {  calculateDepthImpact } from "../lib/fee-preview"
 import { useTokenPrices } from "./useTokenPrices"
+import { useMarketBorrowingFactor } from "./useMarketBorrowingFactor"
 import type {VerifiedDepth} from "../lib/fee-preview";
 
 export type TradeFees = {
@@ -41,8 +42,10 @@ export function useTradeFees(params: {
   const feeConfig = feeConfigQuery.data
 
   const { getMidPrice, isLoading: pricesLoading } = useTokenPrices()
+  const { ratePerHour: borrowingRatePerHour, isLoading: borrowingLoading } =
+    useMarketBorrowingFactor(marketAddress)
   const xlmPrice = getMidPrice("XLM")
-  const isLoading = feeConfigQuery.isLoading || pricesLoading
+  const isLoading = feeConfigQuery.isLoading || pricesLoading || borrowingLoading
 
   if (!sizeUsd || sizeUsd <= 0) {
     return {
@@ -53,7 +56,7 @@ export function useTradeFees(params: {
       executionFeeXlm: null,
       totalFeesUsd: null,
       feeBps: null,
-      borrowingRatePerHour: null,
+      borrowingRatePerHour,
       isLoading,
       status: "unknown",
       feesBreakdown: [],
@@ -69,7 +72,7 @@ export function useTradeFees(params: {
       executionFeeXlm: null,
       totalFeesUsd: null,
       feeBps: null,
-      borrowingRatePerHour: null,
+      borrowingRatePerHour,
       isLoading,
       status: "unknown",
       feesBreakdown: [],
@@ -85,7 +88,7 @@ export function useTradeFees(params: {
       executionFeeXlm: null,
       totalFeesUsd: null,
       feeBps: null,
-      borrowingRatePerHour: null,
+      borrowingRatePerHour,
       isLoading,
       status: "stale",
       feesBreakdown: [],
@@ -118,7 +121,7 @@ export function useTradeFees(params: {
     executionFeeXlm,
     totalFeesUsd,
     feeBps,
-    borrowingRatePerHour: feeConfig.borrowingRatePerHour,
+    borrowingRatePerHour,
     isLoading,
     status: depthImpact.status,
     feesBreakdown: [

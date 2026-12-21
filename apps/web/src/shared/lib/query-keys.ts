@@ -62,6 +62,8 @@ const trade = {
   ) => [...trade.all(network), "oracle-candles", symbol, period] as const,
   feeConfig: (network: string, marketAddress: string) =>
     [...trade.all(network), "fee-config", marketAddress] as const,
+  borrowingFactor: (network: string, marketAddress: string) =>
+    [...trade.all(network), "borrowing-factor", marketAddress] as const,
   tradeHistory: (network: string, account: string, page: number) =>
     [...trade.all(network), "history", account, page] as const,
   tokenBalances: (network: string, account: string) =>
@@ -337,6 +339,7 @@ export const queryKeys = {
   priceDelta24h: trade.priceDelta24h,
   oracleCandles: trade.oracleCandles,
   feeConfig: trade.feeConfig,
+  borrowingFactor: trade.borrowingFactor,
   tradeHistory: trade.tradeHistory,
   tokenBalances: trade.tokenBalances,
   openInterest: trade.openInterest,
